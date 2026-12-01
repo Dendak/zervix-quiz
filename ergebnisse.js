@@ -1,6 +1,6 @@
 (function () {
   var L = window.LIVE, h = L.h, put = L.put;
-  var TEILE = window.QUIZ.teile, F = [];
+  var TEILE = window.QUIZ.teile || [{ titel: window.QUIZ.titel, fragen: window.QUIZ.fragen }], F = [];
   TEILE.forEach(function (t, ti) {
     t.start = F.length;
     t.fragen.forEach(function (f, k) { f.teil = ti; f.nr = k; F.push(f); });

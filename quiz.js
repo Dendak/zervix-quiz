@@ -1,6 +1,6 @@
 (function () {
   var L = window.LIVE, h = L.h, put = L.put;
-  var TEILE = window.QUIZ.teile;
+  var TEILE = window.QUIZ.teile || [{ titel: window.QUIZ.titel, fragen: window.QUIZ.fragen }];
   var KEY = "zervixquiz1";
   var main = document.getElementById("main");
   var thema = document.getElementById("thema");

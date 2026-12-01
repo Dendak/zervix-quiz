@@ -94,3 +94,7 @@ window.QUIZ = { teile: [
   ]
  }
 ]};
+
+// Für Handys, die noch eine ältere, zwischengespeicherte Seite haben: alle Fragen als eine Liste
+window.QUIZ.titel = "Wissenscheck";
+window.QUIZ.fragen = window.QUIZ.teile.reduce(function (alle, t) { return alle.concat(t.fragen); }, []);
