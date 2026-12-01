@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auswertung Zervixinsuffizienz</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="host">
+<header class="hkopf">
+  <div class="htitel"><span class="logo">Wissenscheck</span> Zervixinsuffizienz <span id="status" class="pill aus">Verbinde …</span></div>
+  <div id="zahl" class="zahl"></div>
+  <div class="knoepfe">
+    <button id="qrbtn" class="zweit">QR-Code groß</button>
+    <button id="loesung" class="zweit">Lösungen zeigen</button>
+    <button id="neu" class="zweit">Neue Runde</button>
+  </div>
+</header>
+<div class="hbody">
+  <aside class="join">
+    <div id="qrklein" class="qr"></div>
+    <p>Mit dem Handy scannen<br>oder öffnen:</p>
+    <p class="url"></p>
+  </aside>
+  <main id="grid" class="grid"></main>
+</div>
+<div id="overlay" class="overlay" hidden>
+  <div class="overlay-in">
+    <h2>Mitmachen: Handy-Kamera auf den Code richten</h2>
+    <div id="qrgross" class="qr gross"></div>
+    <p class="url"></p>
+    <p class="klein">Klicken oder Esc zum Schließen</p>
+  </div>
+</div>
+<script src="lib/mqtt.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="fragen.js"></script>
+<script src="live.js"></script>
+<script src="ergebnisse.js"></script>
+</body>
+</html>
