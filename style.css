@@ -113,6 +113,17 @@ button.opt:active { transform: scale(.99); }
 .punkte { font-size: 22px; margin: 8px 0 0; color: var(--muted); }
 .punkte strong { font-size: 64px; color: var(--accent); line-height: 1; }
 .satz { font-size: 20px; font-weight: 700; margin: 6px 0 18px; }
+.frei {
+  display: flex; gap: 12px; align-items: center; text-align: left; margin: 0 0 4px;
+  padding: 12px 14px; border-radius: 12px; background: var(--ok-bg); border: 1px solid var(--ok);
+}
+.frei .schloss { font-size: 26px; }
+.frei strong { display: block; color: var(--ok); }
+.frei span { font-size: 15px; }
+.ende .haupt { margin: 12px 0 20px; }
+.gesamt { display: grid; gap: 6px; margin: 0 0 16px; }
+.gesamt div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); text-align: left; font-size: 15px; }
+.gesamt strong { color: var(--accent); white-space: nowrap; }
 .liste { list-style: none; padding: 0; margin: 0 0 16px; text-align: left; display: grid; gap: 8px; }
 .liste li { display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; font-size: 15px; background: var(--chip); }
 .liste .zeichen { font-weight: 800; flex: none; }
@@ -145,6 +156,9 @@ body.host { font-size: 16px; }
 .url { font-weight: 700; color: var(--navy) !important; overflow-wrap: anywhere; }
 .qr svg { display: block; width: 100%; height: auto; border-radius: 8px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 16px; }
+.grid h2.teil { grid-column: 1 / -1; margin: 8px 0 -4px; font-size: 20px; }
+.grid h2.teil:first-child { margin-top: 0; }
+.grid h2.teil span { color: var(--accent); }
 .fk { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow); }
 .fkkopf { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-weight: 600; }
 .fnr { color: var(--accent); }

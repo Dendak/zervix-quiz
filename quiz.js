@@ -1,12 +1,23 @@
 (function () {
-  var Q = window.QUIZ, F = Q.fragen, L = window.LIVE, h = L.h, put = L.put;
+  var L = window.LIVE, h = L.h, put = L.put;
+  var TEILE = window.QUIZ.teile;
   var KEY = "zervixquiz1";
   var main = document.getElementById("main");
+  var thema = document.getElementById("thema");
 
-  /* Gespeicherter Stand: {pid, round, a: {1: ..}, pos} */
+  /* Alle Fragen in einer Liste; die Antwort-Nummer (1, 2, …) läuft über beide Teile.
+   * Teil 1 = Fragen 1–5, Teil 2 = Fragen 6–10. */
+  var F = [];
+  TEILE.forEach(function (t, ti) {
+    t.start = F.length;
+    t.fragen.forEach(function (f, k) { f.teil = ti; f.nr = k; F.push(f); });
+  });
+
+  /* Gespeicherter Stand: {pid, round, a: {1: ..}, offen: [teilIndex, …]} */
   var S = L.store(KEY) || {};
   if (!S.pid) S.pid = L.rand(10);
   if (!S.a) S.a = {};
+  if (!S.offen) S.offen = [0];
   if (S.round == null) S.round = "0";
   var roundT = 0;
   var showing = null;   // Index der Frage, deren Rückmeldung gerade sichtbar ist
@@ -26,7 +37,7 @@
         var hatte = Object.keys(S.a).length > 0;
         var alt = S.round;
         S.round = obj.round;
-        if (alt !== "0") { S.a = {}; showing = null; if (hatte) render(); }
+        if (alt !== "0") { S.a = {}; S.offen = [0]; showing = null; if (hatte) render(); }
         save();
       }
       publish();
@@ -37,8 +48,13 @@
     if (Object.keys(S.a).length) conn.send("r/" + S.round + "/" + S.pid, { a: S.a });
   }
 
+  function beantwortet(i) { return S.a[i + 1] !== undefined; }
+  function punkte(ti) {
+    var t = TEILE[ti];
+    return t.fragen.filter(function (f, k) { return L.richtig(f, S.a[t.start + k + 1]); }).length;
+  }
   function next() {
-    for (var i = 0; i < F.length; i++) if (S.a[i + 1] === undefined) return i;
+    for (var i = 0; i < F.length; i++) if (!beantwortet(i)) return i;
     return -1;
   }
 
@@ -46,15 +62,20 @@
     window.scrollTo(0, 0);
     if (showing !== null) return feedback(showing);
     var i = next();
-    if (i < 0) return ende();
+    if (i < 0) return ende(TEILE.length - 1);
+    var ti = F[i].teil;
+    // Ein neuer Teil beginnt erst, wenn er bewusst geöffnet wurde (nach dem Ergebnis des vorigen)
+    if (S.offen.indexOf(ti) < 0) return ende(ti - 1);
     frage(i);
   }
 
   function kopf(i) {
+    var f = F[i], t = TEILE[f.teil];
+    thema.textContent = t.titel;
     return h("div.kopf",
-      h("span.nr", "Frage " + (i + 1) + " von " + F.length),
-      h("div.fort", F.map(function (_, k) {
-        return h("span" + (k < i ? ".ok" : k === i ? ".jetzt" : ""));
+      h("span.nr", (TEILE.length > 1 ? "Teil " + (f.teil + 1) + " · " : "") + "Frage " + (f.nr + 1) + " von " + t.fragen.length),
+      h("div.fort", t.fragen.map(function (_, k) {
+        return h("span" + (k < f.nr ? ".ok" : k === f.nr ? ".jetzt" : ""));
       })));
   }
 
@@ -112,30 +133,46 @@
         h("span.txt", txt,
           gewaehlt ? h("span.marke", korrekt ? "✓ deine Wahl" : "✗ deine Wahl") : korrekt && mehr ? h("span.marke", "fehlte") : null));
     });
-    var letzte = next() < 0;
+    var letzteImTeil = f.nr === TEILE[f.teil].fragen.length - 1;
     put(main,
       kopf(i),
       h("div.urteil" + (ok ? ".gut" : ".schlecht"), ok ? "Richtig!" : mehr ? "Nicht ganz." : "Leider falsch."),
       h("h2.frage.klein", f.q),
       h("div.opts" + (rf ? ".zwei" : ""), opts),
       h("p.erkl", f.e),
-      h("button.haupt", { onclick: function () { showing = null; render(); } }, letzte ? "Zum Ergebnis" : "Weiter"));
+      h("button.haupt", { onclick: function () { showing = null; render(); } }, letzteImTeil ? "Zum Ergebnis" : "Weiter"));
   }
 
-  function ende() {
-    var n = F.filter(function (f, i) { return L.richtig(f, S.a[i + 1]); }).length;
-    var satz = n === F.length ? "Alles richtig, ausgezeichnet!" :
-      n >= F.length - 1 ? "Sehr gut!" : n >= 3 ? "Gut gemacht." : "Danke fürs Mitmachen!";
+  /* Ergebnis von Teil ti; gibt es einen weiteren Teil, wird er hier freigeschaltet */
+  function ende(ti) {
+    var t = TEILE[ti], n = punkte(ti), max = t.fragen.length;
+    var satz = n === max ? "Alles richtig, ausgezeichnet!" :
+      n >= max - 1 ? "Sehr gut!" : n >= 3 ? "Gut gemacht." : "Danke fürs Mitmachen!";
+    var weiter = TEILE[ti + 1];
+    thema.textContent = t.titel;
     put(main,
       h("div.ende",
-        h("p.klein", Q.titel),
-        h("div.punkte", h("strong", n), " von " + F.length),
+        h("p.klein", (TEILE.length > 1 ? "Teil " + (ti + 1) + ": " : "") + t.titel),
+        h("div.punkte", h("strong", n), " von " + max),
         h("p.satz", satz),
-        h("ol.liste", F.map(function (f, i) {
-          var ok = L.richtig(f, S.a[i + 1]);
+        weiter ? h("div.frei",
+          h("span.schloss", { "aria-hidden": "true" }, "🔓"),
+          h("div",
+            h("strong", "Teil " + (ti + 2) + " ist freigeschaltet"),
+            h("span", weiter.titel + " · " + weiter.fragen.length + " Fragen"))) : null,
+        weiter ? h("button.haupt", { onclick: function () {
+          if (S.offen.indexOf(ti + 1) < 0) S.offen.push(ti + 1);
+          save(); render();
+        } }, "Weiter zu Teil " + (ti + 2)) : null,
+        !weiter && TEILE.length > 1 ? h("div.gesamt",
+          TEILE.map(function (tt, k) {
+            return h("div", h("span", "Teil " + (k + 1) + ": " + tt.titel), h("strong", punkte(k) + " / " + tt.fragen.length));
+          })) : null,
+        h("ol.liste", t.fragen.map(function (f, k) {
+          var ok = L.richtig(f, S.a[t.start + k + 1]);
           return h("li" + (ok ? ".gut" : ".schlecht"), h("span.zeichen", ok ? "✓" : "✗"), h("span", f.q));
         })),
-        h("p.hinweis", "Deine Antworten sind anonym in die Auswertung eingeflossen.")));
+        weiter ? null : h("p.hinweis", "Deine Antworten sind anonym in die Auswertung eingeflossen.")));
   }
 
   render();

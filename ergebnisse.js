@@ -1,5 +1,10 @@
 (function () {
-  var Q = window.QUIZ, F = Q.fragen, L = window.LIVE, h = L.h, put = L.put;
+  var L = window.LIVE, h = L.h, put = L.put;
+  var TEILE = window.QUIZ.teile, F = [];
+  TEILE.forEach(function (t, ti) {
+    t.start = F.length;
+    t.fragen.forEach(function (f, k) { f.teil = ti; f.nr = k; F.push(f); });
+  });
   var KEY = "zervixquiz-host1";
   var BUCH = ["A", "B", "C", "D", "E"];
 
@@ -122,16 +127,29 @@
   function draw() {
     kopf();
     var pids = Object.keys(answers);
-    var fertig = pids.filter(function (p) {
-      return F.every(function (_, i) { return answers[p][i + 1] !== undefined; });
-    }).length;
+    function fertig(t) {
+      return pids.filter(function (p) {
+        return t.fragen.every(function (_, k) { return answers[p][t.start + k + 1] !== undefined; });
+      }).length;
+    }
     put(el.zahl,
       h("span.kpi", h("strong", pids.length), " dabei"),
-      h("span.kpi", h("strong", fertig), " fertig"));
+      TEILE.map(function (t, ti) {
+        return h("span.kpi", h("strong", fertig(t)), " Teil " + (ti + 1) + " fertig");
+      }));
     el.loesung.textContent = zeigen ? "Lösungen ausblenden" : "Lösungen zeigen";
     el.loesung.setAttribute("aria-pressed", zeigen ? "true" : "false");
 
-    put(el.grid, F.map(function (f, i) {
+    put(el.grid, TEILE.map(function (t, ti) {
+      return [
+        h("h2.teil", h("span", "Teil " + (ti + 1)), " " + t.titel),
+        t.fragen.map(function (f, k) { return karte(f, t.start + k); })
+      ];
+    }));
+  }
+
+  function karte(f, i) {
+      var pids = Object.keys(answers);
       var mehr = f.typ === "mehr";
       var count = f.o.map(function () { return 0; });
       var n = 0, ok = 0;
@@ -145,7 +163,7 @@
       });
       var rf = f.o.length === 2 && f.o[0] === "Richtig";
       return h("section.fk",
-        h("div.fkkopf", h("span.fnr", "Frage " + (i + 1)), h("span.fn", n + (n === 1 ? " Antwort" : " Antworten"))),
+        h("div.fkkopf", h("span.fnr", "Frage " + (f.nr + 1)), h("span.fn", n + (n === 1 ? " Antwort" : " Antworten"))),
         h("h3", f.q),
         mehr ? h("p.hinweis", "Mehrfachauswahl – Balken: wie viele diese Antwort angekreuzt haben") : null,
         h("div.bars", f.o.map(function (txt, k) {
@@ -159,7 +177,6 @@
             h("div.spur", bar, h("span.wert", count[k] + (n ? " · " + pct + " %" : ""))));
         })),
         zeigen && n ? h("p.quote", ok + " von " + n + " richtig (" + Math.round(ok / n * 100) + " %)" + (mehr ? " – alle richtigen und keine falsche angekreuzt" : "")) : null);
-    }));
   }
 
   draw();

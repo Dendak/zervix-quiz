@@ -1,11 +1,12 @@
-/* Wissenscheck: Zervixinsuffizienz
+/* Wissenscheck in zwei Teilen. Teil 2 wird erst nach Teil 1 freigeschaltet.
  *
  * typ "wahl":  eine Antwort, c = Index der richtigen Antwort
  * typ "mehr":  mehrere Antworten, c = Liste der richtigen Indizes
  * e = Erklärung, die nach dem Antworten erscheint
  */
-window.QUIZ = {
-  titel: "Wissenscheck: Zervixinsuffizienz",
+window.QUIZ = { teile: [
+ {
+  titel: "Zervixinsuffizienz",
   fragen: [
     { typ: "wahl",
       q: "Was versteht man unter einer Zervixinsuffizienz?",
@@ -47,4 +48,49 @@ window.QUIZ = {
       o: ["Richtig", "Falsch"], c: 1,
       e: "Eine Zervixlänge von 25 mm oder weniger ist ein wichtiger Risikohinweis für eine Frühgeburt, aber keine automatische Diagnose. Entscheidend sind auch Vorgeschichte, Schwangerschaftswoche und Befund." }
   ]
-};
+ },
+ {
+  titel: "Sectio caesarea (Kaiserschnitt)",
+  fragen: [
+    { typ: "wahl",
+      q: "Was versteht man unter einer Sectio caesarea?",
+      o: [
+        "Eine operative Entfernung der Gebärmutter",
+        "Eine operative Entbindung des Kindes durch Eröffnung der Bauchdecke und Gebärmutter",
+        "Eine natürliche Geburt mit Unterstützung durch eine Saugglocke",
+        "Eine operative Entfernung der Plazenta"
+      ], c: 1,
+      e: "Bei der Sectio wird das Kind über einen Schnitt in Bauchdecke und Gebärmutter entbunden, meist mit einem queren Hautschnitt oberhalb der Symphyse (Pfannenstiel)." },
+
+    { typ: "wahl",
+      q: "Welche Anästhesie wird bei einer geplanten Sectio häufig bevorzugt?",
+      o: ["Lokalanästhesie", "Vollnarkose", "Spinalanästhesie", "Keine Anästhesie"], c: 2,
+      e: "Bei der Spinalanästhesie ist die Mutter wach und erlebt die Geburt mit. Gegenüber der Vollnarkose entfallen Risiken wie Aspiration und schwieriger Atemweg. Die Vollnarkose bleibt vor allem für Notfälle und Kontraindikationen." },
+
+    { typ: "wahl",
+      q: "Warum wird die schwangere Patientin während der Sectio häufig leicht nach links gelagert?",
+      o: [
+        "Um die Atmung des Kindes zu verbessern",
+        "Um den Druck der Gebärmutter auf große mütterliche Blutgefäße zu vermindern",
+        "Um die Operationsdauer zu verkürzen",
+        "Um die Blutung an der Haut zu verhindern"
+      ], c: 1,
+      e: "In Rückenlage drückt die Gebärmutter auf die untere Hohlvene (Vena-cava-Kompressionssyndrom). Die leichte Linksneigung verhindert Blutdruckabfall bei der Mutter und Minderdurchblutung der Plazenta." },
+
+    { typ: "mehr",
+      q: "Welche Aufgaben hat die OTA während einer Sectio?",
+      o: [
+        "Instrumente steril und vorausschauend anreichen",
+        "Zählkontrolle von Instrumenten und Materialien durchführen",
+        "Das Neugeborene eigenständig medizinisch versorgen",
+        "Sterilität und Materialbedarf im Blick behalten"
+      ], c: [0, 1, 3],
+      e: "Die OTA instrumentiert, führt die Zählkontrolle durch und achtet auf Sterilität und Material. Das Neugeborene versorgen Hebamme und Pädiatrie." },
+
+    { typ: "wahl",
+      q: "Welche Komplikation kann während oder nach einer Sectio auftreten?",
+      o: ["Starke Blutung", "Verletzung der Harnblase", "Wundinfektion", "Alle"], c: 3,
+      e: "Alle genannten sind möglich: starke Blutung (z. B. bei Uterusatonie), Verletzung der Harnblase und Wundinfektion. Dazu kommen unter anderem Thrombosen und Embolien." }
+  ]
+ }
+]};
